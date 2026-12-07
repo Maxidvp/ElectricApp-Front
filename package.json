@@ -17,6 +17,7 @@
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
     "@tanstack/react-table": "^8.21.3",
+    "exceljs": "^4.4.0",
     "katex": "^0.17.0",
     "konva": "^10.3.0",
     "meshoptimizer": "^1.2.0",

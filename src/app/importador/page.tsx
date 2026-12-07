@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useProyectos } from '@/context/ProyectosContext'
 import * as api from '@/services/ruteo'
+import ImportarCargas from './ImportarCargas'
 
 // ── Types ─────────────────────────────────────────────────
 
@@ -259,7 +260,35 @@ function DestSelector({
 
 // ── Página ────────────────────────────────────────────────
 
+// La pestaña elegida sobrevive a la recarga del proyecto que hace el importador de
+// cargas (LoadingGate desmonta la página mientras carga).
+let modoGuardado: 'segmentos' | 'cargas' = 'segmentos'
+
 export default function ImportadorPage() {
+  const [modo, setModoState] = useState(modoGuardado)
+  const setModo = (m: typeof modo) => { modoGuardado = m; setModoState(m) }
+  const pestaña = (activa: boolean): React.CSSProperties => ({
+    padding: '6px 14px', fontSize: 13, cursor: 'pointer', background: 'none', border: 'none',
+    borderBottom: activa ? '2px solid var(--clr-primary-a0)' : '2px solid transparent',
+    color: activa ? 'var(--clr-font-a0)' : 'var(--clr-surface-tonal-a40)', fontWeight: activa ? 600 : 400,
+  })
+  return (
+    <div>
+      <div style={{ maxWidth: modo === 'cargas' ? 1200 : 960, margin: '0 auto', padding: '20px 36px 0', display: 'flex', gap: 4, borderBottom: '1px solid var(--clr-surface-tonal-a20)' }}>
+        <button style={pestaña(modo === 'segmentos')} onClick={() => setModo('segmentos')}>Segmentos</button>
+        <button style={pestaña(modo === 'cargas')} onClick={() => setModo('cargas')}>Cargas</button>
+      </div>
+      {modo === 'segmentos' ? <ImportadorSegmentos /> : (
+        <div style={{ padding: '24px 36px', maxWidth: 1200, margin: '0 auto' }}>
+          <h1 style={{ fontSize: 18, fontWeight: 600, color: 'var(--clr-font-a0)', margin: '0 0 6px' }}>Importador de cargas</h1>
+          <ImportarCargas />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ImportadorSegmentos() {
   const { canios, bandejas, conjuntos, tablaParedes, proyectoActivo, appendSegmentos, appendParedes, addArquitectura, addConjunto } = useProyectos()
 
   const [unit,         setUnit]         = useState<Unit>('m')

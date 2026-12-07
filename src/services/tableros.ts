@@ -51,3 +51,18 @@ export async function restaurarTablero(id: number) {
   if (!res.ok) throw new Error('No se pudo restaurar')
   return res.json()
 }
+
+// Importa cargas desde el Excel (/importador → Cargas). El back guarda antes un
+// checkpoint automático y aplica todo en una transacción.
+export async function importarCargas(tableroId: number, filas: unknown[], eliminarFaltantes: boolean) {
+  const res = await apiFetch(`/tableros/${tableroId}/importar-cargas`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ filas, eliminarFaltantes }),
+  })
+  if (!res.ok) {
+    const error = await res.json().catch(() => null)
+    throw new Error(error?.error ?? 'No se pudo importar')
+  }
+  return res.json() as Promise<{ creados: number; actualizados: number; borrados: number }>
+}

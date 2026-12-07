@@ -34,6 +34,16 @@ const FASE_LABELS: Record<string, [string, string, string]> = {
   UVW:    ['U',  'V',  'W'],
 }
 
+// Si la potencia instalada está vacía y ya hay cantidad y potencia unitaria, se completa
+// con Cant. × P unit. (W → kW). Una potencia ya cargada no se pisa.
+function completarPotencia(
+  row: CircuitoRow, cant: number | null | undefined, pu: number | null | undefined,
+  actualizarPotencia: (id: number, val: number | null) => void,
+) {
+  if (row.potencia != null || cant == null || pu == null) return
+  actualizarPotencia(row.id, cant * pu / 1000)
+}
+
 function getFaseLabels(nom: string): [string, string, string] {
   return FASE_LABELS[nom] ?? FASE_LABELS.RST
 }
@@ -179,7 +189,12 @@ export function useColumnas(tensionesDisponibles: TensionOpt[], acciones: Accion
         return (
           <CeldaEditable
             valor={info.getValue() != null ? String(info.getValue()) : ''}
-            onGuardar={v => { const n = Number(v.trim().replace(',', '.')); actualizarDatosCarga(id, { cantidad_puntos: v.trim() && !isNaN(n) ? n : null }) }}
+            onGuardar={v => {
+              const n = Number(v.trim().replace(',', '.'))
+              const cant = v.trim() && !isNaN(n) ? n : null
+              actualizarDatosCarga(id, { cantidad_puntos: cant })
+              completarPotencia(info.row.original, cant, info.row.original.potencia_unitaria, actualizarPotencia)
+            }}
           />
         )
       },
@@ -199,7 +214,12 @@ export function useColumnas(tensionesDisponibles: TensionOpt[], acciones: Accion
             className="flex items-center gap-1">
             <CeldaEditable
               valor={v != null ? String(v) : ''}
-              onGuardar={t => { const n = Number(t.trim().replace(',', '.')); actualizarDatosCarga(id, { potencia_unitaria: t.trim() && !isNaN(n) ? n : null }) }}
+              onGuardar={t => {
+                const n = Number(t.trim().replace(',', '.'))
+                const pu = t.trim() && !isNaN(n) ? n : null
+                actualizarDatosCarga(id, { potencia_unitaria: pu })
+                completarPotencia(info.row.original, cantidad_puntos, pu, actualizarPotencia)
+              }}
             />
             {noCoincide && <span className="text-[11px]" style={{ color: 'var(--clr-warning-a10)' }}>⚠</span>}
           </span>

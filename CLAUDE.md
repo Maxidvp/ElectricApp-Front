@@ -124,6 +124,16 @@ vincular alimentador.
 - Sin hacer: grado de electrificación por unidad funcional (tablas AEA 771.8, no cargarlas
   de memoria), factores de simultaneidad sugeridos por norma, memoria técnica descriptiva.
 
+## Importador de cargas (`/importador` → Cargas)
+
+Excel (.xlsx, exceljs cargado bajo demanda en `app/importador/excelCargas.ts`) a un
+tablero **existente** (no se crean tableros ahí). Reglas en `utils/importarCargas.ts`
+(previsualización) y `Back/src/lib/importarCargas.ts` (aplica; mantener las dos iguales):
+el tag identifica el circuito; una celda vacía no cambia el dato; "eliminar faltantes"
+nunca borra acometidas ni alimentadores vinculados; las cargas nuevas entran encima de la
+última acometida. El back guarda un checkpoint automático antes de importar. Columnas
+nuevas: sumarlas a `COLUMNAS` y a `CAMPOS` del back.
+
 ## Unifilar (`app/unifilares/`)
 
 El formato sigue el **esquema unifilar tipo de COPAIPA** (CTM-003 hoja 2; las guías están
